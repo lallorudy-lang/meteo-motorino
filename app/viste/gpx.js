@@ -1,5 +1,5 @@
 // Scheda GPX: previsione su un percorso caricato da file. Riusa il motore di Partenza; non salva nulla.
-import { calcolaPartenza, oraLocale } from "./partenza.js";
+import { calcolaPartenza, oraLocale, tabellaOre } from "./partenza.js";
 import { orarioPunto } from "../fonti/openmeteo.js";
 import { leggiGpx } from "../fonti/gpx.js";
 import { creaMappa } from "./mappa.js";
@@ -99,6 +99,7 @@ export function montaGpx(contenitore) {
       const barre = el("div", undefined, "barre-ore-box");
       box.append(barre);
       disegnaBarre(barre, r.ore.map((o) => ({ etichetta: fmt(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
+      box.append(tabellaOre(r.ore));
       messaggio.textContent = "";
     } catch (err) {
       messaggio.textContent = err.message;

@@ -1,3 +1,4 @@
+import { puntoCardinale } from "../motore.js";
 // Mappa delle gocce: il tragitto, un segno per punto e ora, la barra delle ore.
 // Costruita con l'API del DOM: i nomi arrivano come testo, mai come HTML.
 
@@ -151,6 +152,8 @@ function dettaglio(nome, o, liv, v) {
     ["Probabilità", `${v.prob ?? "-"}%`],
     ["Ensemble", `${v.ensemble_pct ?? "-"}%`],
     ["Pioggia", `${mmf(v.mm)} mm (modello più piovoso ${mmf(v.mm_max)})`],
+    ["Vento medio", `${v.vento ?? "-"} km/h`],
+    ["Direzione (da)", puntoCardinale(v.direzione) || "-"],
     ["Raffiche", `${v.raffiche ?? "-"} km/h`],
     ["Temperatura", `${v.temp ?? "-"}°`],
   ];

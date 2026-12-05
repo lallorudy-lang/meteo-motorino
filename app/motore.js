@@ -285,6 +285,21 @@ export function puntiIntermedi(la, lo, lb, lob, km) {
   return out;
 }
 
+/** Media delle direzioni (gradi) sul cerchio: 350 e 10 danno 0, non 180. */
+function direzioneMedia(gradi) {
+  if (!gradi.length) return null;
+  const somma = (f) => gradi.reduce((t, g) => t + f((g * Math.PI) / 180), 0);
+  const x = somma(Math.cos), y = somma(Math.sin);
+  if (Math.hypot(x, y) < 1e-6) return null; // direzioni opposte: nessuna prevale
+  return (Math.round((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360;
+}
+
+/** Da dove viene il vento, in otto punti cardinali. */
+export function puntoCardinale(gradi) {
+  if (gradi === null || gradi === undefined) return "";
+  return ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(gradi / 45) % 8];
+}
+
 /** Valori ora per ora in un punto. det ed ens sono i campi "hourly" delle risposte Open-Meteo. */
 export function orePuntoDaRisposte(det, ens, giorno) {
   const ensOra = {};
@@ -306,6 +321,8 @@ export function orePuntoDaRisposte(det, ens, giorno) {
     const pr = vals("precipitation", i), pp = vals("precipitation_probability", i), gg = vals("wind_gusts_10m", i);
     const j0 = indice[isoOra(inizio)];
     const tt = j0 !== undefined ? vals("temperature_2m", j0) : vals("temperature_2m", i);
+    const k = j0 !== undefined ? j0 : i;
+    const vv = vals("wind_speed_10m", k), dd = vals("wind_direction_10m", k);
     const ora = inizio.getUTCHours();
     out.set(ora, {
       n_modelli: pr.length,
@@ -317,6 +334,8 @@ export function orePuntoDaRisposte(det, ens, giorno) {
       ensemble_pct: ensOra[t] ?? null,
       temp: tt.length ? arrotonda(mediana(tt)) : null,
       raffiche: gg.length ? arrotonda(mediana(gg)) : null,
+      vento: vv.length ? arrotonda(mediana(vv)) : null,
+      direzione: direzioneMedia(dd),
       ora,
     });
   });
@@ -364,7 +383,10 @@ export function combinaOre(punti, primaOra, alle) {
     const valutazioni = perPunto.map(([nome, o]) => [nome, o, valutaOra(o)]);
     const { validi, livello, giudizio, forti, raffiche, probs } = giudica(valutazioni);
     const campo = (k) => validi.map(([, o]) => o[k]).filter((x) => x !== null && x !== undefined);
+    const ventoso = validi.map(([, o]) => o).filter((o) => o.vento !== null && o.vento !== undefined)
+      .sort((a, b) => b.vento - a.vento)[0];
     ore.push({
+      vento: ventoso?.vento ?? null, direzione: ventoso?.direzione ?? null,
       ora, livello, raffiche_forti: forti, giudizio,
       mm: massimo(validi.map(([, o]) => o.mm)),
       mm_max: massimo(validi.map(([, o]) => o.mm_max)),

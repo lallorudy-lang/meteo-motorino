@@ -5,7 +5,7 @@ import { cercaCitta } from "../fonti/citta.js";
 import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js";
 import { conLimite } from "../rete.js";
 import {
-  combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm,
+  combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm, puntoCardinale,
 } from "../motore.js";
 import { creaMappa } from "./mappa.js";
 import { disegnaBarre } from "./barre.js";
@@ -154,6 +154,25 @@ function selectOre(id, valori, selezionato) {
     s.append(o);
   }
   return s;
+}
+
+/** Tabella ora per ora: temperatura e vento subito dopo l'ora, visibili anche sul telefono. */
+export function tabellaOre(ore) {
+  const fmt = (n) => String(n).padStart(2, "0");
+  const manca = (v) => v === null || v === undefined;
+  const tabella = el("table", undefined, "tabella-ore");
+  const testa = el("tr");
+  ["Ora", "Temp", "Vento", "Raffiche", "Pioggia mm", "Probabilità", "Ensemble", "Giudizio"].forEach((t) => testa.append(el("th", t)));
+  tabella.append(testa);
+  for (const o of ore) {
+    const tr = el("tr");
+    [`${fmt(o.ora)}-${fmt(o.ora + 1)}`, manca(o.temp) ? "-" : `${o.temp}°`,
+      manca(o.vento) ? "-" : `${o.vento} km/h ${puntoCardinale(o.direzione)}`.trim(), manca(o.raffiche) ? "-" : `${o.raffiche} km/h`,
+      manca(o.mm) ? "-" : mm(o.mm), manca(o.prob) ? "-" : `${o.prob}%`, manca(o.ensemble_pct) ? "-" : `${o.ensemble_pct}%`, o.giudizio]
+      .forEach((t) => tr.append(el("td", String(t))));
+    tabella.append(tr);
+  }
+  return tabella;
 }
 
 export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cercaViaVera, fonti = { orarioPunto: orarioPuntoVero, percorso: percorsoStradaVero } } = {}) {
@@ -494,19 +513,6 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
     const barreBox = el("div", undefined, "barre-ore-box");
     box.append(barreBox);
     disegnaBarre(barreBox, r.ore.map((o) => ({ etichetta: fmt(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
-    const tabella = el("table", undefined, "tabella-ore");
-    const testa = el("tr");
-    ["Ora", "Pioggia mm", "Probabilità", "Ensemble", "Raffiche", "Temp", "Giudizio"].forEach((t) => testa.append(el("th", t)));
-    tabella.append(testa);
-    for (const o of r.ore) {
-      const tr = el("tr");
-      const prob = o.prob === null || o.prob === undefined ? "-" : `${o.prob}%`;
-      const ens = o.ensemble_pct === null || o.ensemble_pct === undefined ? "-" : `${o.ensemble_pct}%`;
-      const raf = o.raffiche === null || o.raffiche === undefined ? "-" : `${o.raffiche} km/h`;
-      [`${fmt(o.ora)}-${fmt(o.ora + 1)}`, o.mm === null ? "-" : mm(o.mm), prob, ens, raf, o.temp === null ? "-" : `${o.temp}°`, o.giudizio]
-        .forEach((t) => tr.append(el("td", String(t))));
-      tabella.append(tr);
-    }
-    box.append(tabella);
+    box.append(tabellaOre(r.ore));
   }
 }

@@ -5,7 +5,7 @@ import { scaricaJSON } from "../rete.js";
 export const MODELLI = [
   "ecmwf_ifs025", "gfs_seamless", "icon_seamless", "meteofrance_seamless", "ukmo_seamless", "italia_meteo_arpae_icon_2i",
 ];
-const ORE = "precipitation,precipitation_probability,temperature_2m,wind_gusts_10m";
+const ORE = "precipitation,precipitation_probability,temperature_2m,wind_gusts_10m,wind_speed_10m,wind_direction_10m";
 const GIORNALIERE = [
   "temperature_2m_max", "temperature_2m_min", "precipitation_sum",
   "precipitation_probability_max", "weather_code", "wind_speed_10m_max",
