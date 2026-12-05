@@ -4,6 +4,7 @@ import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "./pre
 import { montaPartenza } from "./viste/partenza.js";
 import { montaGiorni } from "./viste/giorni.js";
 import { montaAdesso } from "./viste/adesso.js";
+import { montaGpx } from "./viste/gpx.js";
 
 const CHIAVE_PRIVACY = "meteo-motorino.privacy-letta";
 const archivio = globalThis.localStorage;
@@ -128,4 +129,5 @@ if ("serviceWorker" in navigator) {
 montaPartenza(document.getElementById("contenuto-partenza"));
 montaGiorni(document.getElementById("contenuto-giorni"));
 montaAdesso(document.getElementById("contenuto-adesso"));
+montaGpx(document.getElementById("contenuto-gpx"));
 apriScheda("partenza");

@@ -1,4 +1,4 @@
-// PROVA: lettura di un file GPX. Restituisce [[lat, lon], ...] dalla traccia (o dalla rotta).
+// Lettura di un file GPX. Restituisce [[lat, lon], ...] dalla traccia (o dalla rotta).
 export function leggiGpx(testo, Parser = globalThis.DOMParser) {
   const doc = new Parser().parseFromString(testo, "application/xml");
   let nodi = Array.from(doc.getElementsByTagNameNS("*", "trkpt"));

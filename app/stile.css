@@ -185,3 +185,11 @@ h3 { color: #0c4a6e; }
 .tabella-ore { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 .firma { font-size: 13px; color: #0c4a6e; margin-top: 6px; }
+
+/* Scheda GPX: stesso riquadro dei moduli di Partenza */
+#contenuto-gpx > .partenza-form { background: var(--carta); border-radius: 18px; padding: 20px; border-top: 4px solid #0891b2; box-shadow: 0 10px 28px #0f172a14; }
+#contenuto-gpx input[type=file] { max-width: 100%; }
+#contenuto-gpx > .partenza-form { grid-template-columns: minmax(0, 1fr); }
+#contenuto-gpx input { width: 100%; min-width: 0; box-sizing: border-box; }
+/* Cinque schede: sugli schermi stretti vanno a capo invece di restare tagliate */
+@media (max-width: 480px) { .schede { flex-wrap: wrap; } .schede button { flex: 1 0 auto; } }
