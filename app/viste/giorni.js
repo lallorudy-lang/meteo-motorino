@@ -133,13 +133,13 @@ function disegna(righe, note, box, luogo) {
   }
   const tabella = el("table", undefined, "tabella-ore");
   const testa = el("tr");
-  ["Giorno", "Tempo", "Min / Max", "Pioggia mm (mediana, media, max)", "Modelli ≥1 mm", "Ensemble ≥1 mm", "Vento", "Affidabilità"]
+  ["Giorno", "Tempo", "Min / Max", "Pioggia mm (mediana, media, max)", "Modelli ≥1 mm", "Ensemble ≥1 mm", "Vento medio", "Affidabilità"]
     .forEach((t) => testa.append(el("th", t)));
   tabella.append(testa);
   for (const r of righe) {
     const tr = el("tr");
     const ens = r.ensemble_ecmwf ? r.ensemble_ecmwf.simulazioni_con_pioggia : "-";
-    const vento = r.vento_max_kmh === null ? "-" : `${r.vento_max_kmh} km/h`;
+    const vento = r.vento_medio_kmh === null ? "-" : `${r.vento_medio_kmh} km/h`;
     [r.giorno, r.cielo, `${r.min_media.toFixed(0)}° / ${r.max_media.toFixed(0)}°`,
       `${mm(r.pioggia_mediana_mm)} (${mm(r.pioggia_media_mm)}, ${mm(r.pioggia_max_mm)})`,
       r.modelli_con_pioggia, ens, vento, r.affidabilita]

@@ -4,6 +4,7 @@ import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js";
 import { orePuntoDaRisposte, valutaOra, mm } from "../motore.js";
 import { oraNelFuso } from "../freschezza.js";
 import { disegnaBarre } from "./barre.js";
+import { tabellaOre } from "./partenza.js";
 
 const ORE = 24;
 const fmt = (n) => String(n).padStart(2, "0");
@@ -115,17 +116,6 @@ function disegna(r, box) {
   box.append(barreBox);
   const etichetta = (o) => (o.giorno === r.ore[0].giorno ? fmt(o.ora) : `${fmt(o.ora)}↓`);
   disegnaBarre(barreBox, r.ore.map((o) => ({ etichetta: etichetta(o), mm: o.mm, livello: o.livello })), { unita: "mm" });
-  const tabella = el("table", undefined, "tabella-ore");
-  const testa = el("tr");
-  ["Ora", "Pioggia mm", "Probabilità", "Temp", "Giudizio"].forEach((t) => testa.append(el("th", t)));
-  tabella.append(testa);
-  for (const o of r.ore) {
-    const tr = el("tr");
-    const prob = o.prob === null || o.prob === undefined ? "-" : `${o.prob}%`;
-    const temp = o.temp === null || o.temp === undefined ? "-" : `${o.temp}°`;
-    [`${fmt(o.ora)}-${fmt(o.ora + 1)}`, o.mm === null ? "-" : mm(o.mm), prob, temp, valutaOra(o).livello === null ? "dati mancanti" : ["ok", "a rischio", "pioggia probabile"][valutaOra(o).livello]]
-      .forEach((t) => tr.append(el("td", String(t))));
-    tabella.append(tr);
-  }
-  box.append(tabella);
+  const giudizio = (o) => (o.livello === null ? "dati mancanti" : ["ok", "a rischio", "pioggia probabile"][o.livello]);
+  box.append(tabellaOre(r.ore.map((o) => ({ ...o, giudizio: giudizio(o) }))));
 }

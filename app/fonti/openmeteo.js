@@ -76,7 +76,7 @@ export async function orarioPunto(lat, lon, giorno) {
 export async function giorniCitta(lat, lon, giorni) {
   const q = new URLSearchParams({
     latitude: String(lat), longitude: String(lon), models: MODELLI.join(","), timezone: "auto",
-    daily: GIORNALIERE.join(","), hourly: "precipitation,precipitation_probability",
+    daily: GIORNALIERE.join(","), hourly: "precipitation,precipitation_probability,wind_speed_10m",
     forecast_days: String(Math.min(ORIZZONTE, giorni + 1)),
   });
   const dati = await scaricaJSON(URL_PREVISIONI + q);

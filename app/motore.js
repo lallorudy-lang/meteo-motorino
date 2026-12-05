@@ -241,6 +241,12 @@ export function analizzaGiorni(dati, ens, oggi, finestreExtra) {
         + `ma lo scenario più piovoso (${mm(Math.max(...pv))} mm) resta possibile`;
     }
     const pp = Object.values(prob), vv = Object.values(vento);
+    // Media delle ore del giorno per ogni modello, poi mediana tra i modelli.
+    const orari = dati.hourly || {};
+    const medie = CHIAVI_MODELLI.map((m) => (orari.time || [])
+      .map((t, j) => (t.startsWith(giorno) ? val(orari[`wind_speed_10m_${m}`], j) : null))
+      .filter((v) => v !== null))
+      .filter((v) => v.length).map(media);
     righe.push({
       data: giorno,
       giorno: `${GIORNI_IT[settimana(data)]} ${data.getUTCDate()}`,
@@ -259,6 +265,7 @@ export function analizzaGiorni(dati, ens, oggi, finestreExtra) {
       ensemble_ecmwf: e,
       pioggia_per_fascia: pioggiaOraria(dati, giorno, FASCE),
       pioggia_orari_richiesti: finestre.length ? pioggiaOraria(dati, giorno, finestre) : [],
+      vento_medio_kmh: medie.length ? arrotonda(mediana(medie)) : null,
       vento_max_kmh: vv.length ? arrotonda(Math.max(...vv)) : null,
       affidabilita: affidabilita(dist, nPioggia, n, spread, e),
       avviso,
