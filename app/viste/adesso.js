@@ -117,5 +117,5 @@ function disegna(r, box) {
   const etichetta = (o) => (o.giorno === r.ore[0].giorno ? fmt(o.ora) : `${fmt(o.ora)}↓`);
   disegnaBarre(barreBox, r.ore.map((o) => ({ etichetta: etichetta(o), mm: o.mm, livello: o.livello })), { unita: "mm" });
   const giudizio = (o) => (o.livello === null ? "dati mancanti" : ["ok", "a rischio", "pioggia probabile"][o.livello]);
-  box.append(tabellaOre(r.ore.map((o) => ({ ...o, giudizio: giudizio(o) }))));
+  box.append(tabellaOre(r.ore.map((o) => ({ ...o, ora: o.giorno === ora.giorno ? o.ora : o.ora + 24, giudizio: giudizio(o) }))));
 }

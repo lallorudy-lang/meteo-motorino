@@ -100,9 +100,9 @@ function leggiData(iso) {
   const [h, m] = t.split(":").map(Number);
   return new Date(Date.UTC(Y, M - 1, D, h, m));
 }
-const due = (n) => String(n).padStart(2, "0");
-const isoGiorno = (dt) => `${dt.getUTCFullYear()}-${due(dt.getUTCMonth() + 1)}-${due(dt.getUTCDate())}`;
-const isoOra = (dt) => `${isoGiorno(dt)}T${due(dt.getUTCHours())}:${due(dt.getUTCMinutes())}`;
+const dueCifre = (n) => String(n).padStart(2, "0");
+const isoGiorno = (dt) => `${dt.getUTCFullYear()}-${dueCifre(dt.getUTCMonth() + 1)}-${dueCifre(dt.getUTCDate())}`;
+const isoOra = (dt) => `${isoGiorno(dt)}T${dueCifre(dt.getUTCHours())}:${dueCifre(dt.getUTCMinutes())}`;
 const UNA_ORA = 3600000;
 const settimana = (dt) => (dt.getUTCDay() + 6) % 7; // lunedì = 0, come date.weekday()
 
@@ -301,6 +301,11 @@ function direzioneMedia(gradi) {
   return (Math.round((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360;
 }
 
+/* Le ore da 24 in su sono quelle di domani. */
+export const oraInizio = (h) => dueCifre(h % 24);
+export const oraFine = (h) => dueCifre(((h - 1) % 24) + 1);
+export const quando = (h) => `${oraInizio(h)}:00${h >= 24 ? " di domani" : ""}`;
+
 /** Da dove viene il vento, in otto punti cardinali. */
 export function puntoCardinale(gradi) {
   if (gradi === null || gradi === undefined) return "";
@@ -437,7 +442,7 @@ export function durataStimata(km) {
 }
 
 /** Per ogni partenza all'ora H: ogni punto si valuta nell'ora in cui ci si passa. */
-export function partenze(punti, durataMin, primaOra, alle) {
+export function partenze(punti, durataMin, primaOra, alle, ultimaOra = 23) {
   const dati = punti.map((p) => [p.nome, p.frazione, new Map(p.ore.map((o) => [o.ora, o]))]);
   const lista = [];
   for (let H = primaOra; H < alle; H++) {
@@ -445,7 +450,7 @@ export function partenze(punti, durataMin, primaOra, alle) {
     const valutazioni = [];
     for (const [nome, frazione, ore] of dati) {
       const h = Math.floor(H + (frazione * durataMin) / 60);
-      if (h > 23) {
+      if (h > ultimaOra) {
         attraversate.push({ nome, ora: null });
         valutazioni.push([nome, null, valutaOra(null)]);
       } else {

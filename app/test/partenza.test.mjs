@@ -46,13 +46,13 @@ test("con ensemble che fallisce avvisa una sola volta e segna la nota senza ense
   assert.ok(r.note.some((n) => n.includes("Senza ensemble")), r.note.join(" | "));
 });
 
-test("alle 23:30 di oggi non resta nessun orario di partenza", async () => {
+test("alle 23:30 di oggi le partenze sono tutte di domani", async () => {
   const r = await calcolaPartenza(
     { da: TORINO, a: null, giorno: "2026-11-09", durata_min: null, adesso: "2026-11-09T23:30" },
     fontiBuone("2026-11-09"),
   );
-  assert.deepEqual(r.partenze, []);
-  assert.ok(r.note.includes("Nessun orario rimasto oggi"), r.note.join(" | "));
+  assert.ok(r.partenze.length > 0);
+  assert.ok(r.partenze.every((p) => p.ora >= 24));
 });
 
 test("con durata null si usa la durata stimata dai km", async () => {
@@ -90,13 +90,12 @@ test("partenza e arrivo con fusi diversi sono rifiutati", async () => {
   );
 });
 
-test("alle 12:45 non si consiglia la partenza delle 12:00 (F1)", async () => {
+test("alle 12:45 non si consiglia la partenza delle 12:00 di oggi (F1)", async () => {
   const r = await calcolaPartenza(
     { da: TORINO, a: null, giorno: "2026-11-09", durata_min: null, dalle: 6, alle: 13, adesso: "2026-11-09T12:45" },
     fontiBuone("2026-11-09"),
   );
-  assert.deepEqual(r.partenze, []);
-  assert.ok(r.note.includes("Nessun orario rimasto oggi"));
+  assert.ok(r.partenze.every((p) => p.ora !== 12));
 });
 
 test("una data già passata viene rifiutata prima del download (F2)", async () => {

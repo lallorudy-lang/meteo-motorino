@@ -4,9 +4,8 @@ import { orarioPunto } from "../fonti/openmeteo.js";
 import { leggiGpx } from "../fonti/gpx.js";
 import { creaMappa } from "./mappa.js";
 import { disegnaBarre } from "./barre.js";
-import { distanzaKm, durataStimata } from "../motore.js";
+import { distanzaKm, durataStimata, oraInizio, quando } from "../motore.js";
 
-const fmt = (n) => String(n).padStart(2, "0");
 const el = (tag, testo, classe) => {
   const e = document.createElement(tag);
   if (testo !== undefined) e.textContent = testo;
@@ -53,7 +52,7 @@ export function montaGpx(contenitore) {
   form.append(
     campo("File GPX", file, "gpx-file"), campo("Giorno", giorno, "gpx-giorno"),
     campo("Durata del viaggio (minuti)", durata, "gpx-durata"),
-    campo("Dalle ore", numero(0, 23, "6"), "gpx-dalle"), campo("Alle ore", numero(1, 24, "23"), "gpx-alle"),
+    campo("Dalle ore", numero(0, 23, "0"), "gpx-dalle"), campo("Alle ore", numero(1, 24, "24"), "gpx-alle"),
     pulsante, messaggio,
   );
   contenitore.replaceChildren(form, risultato);
@@ -87,8 +86,8 @@ export function montaGpx(contenitore) {
       );
       const c = r.consiglio;
       const testo = !c ? "Nessun consiglio: dati insufficienti o nessun orario rimasto."
-        : c.consigliabile ? `Parti tra le ${fmt(c.dalle)}:00 e le ${fmt(c.alle - 1)}:00`
-          : `Nessun orario davvero buono. Meno sfavorevole: ${fmt(c.dalle)}:00`;
+        : c.consigliabile ? `Parti tra le ${quando(c.dalle)} e le ${quando(c.alle - 1)}`
+          : `Nessun orario davvero buono. Meno sfavorevole: ${quando(c.dalle)}`;
       box.append(el("p", testo, c && c.consigliabile ? "banner ok" : "banner no"));
       box.append(el("p", `Percorso ${km.toFixed(1).replace(".", ",")} km, durata ${durata} minuti`, "nota"));
       const mappaBox = el("div", undefined, "mappa-contenitore");
@@ -98,7 +97,7 @@ export function montaGpx(contenitore) {
       box.append(el("h3", "Pioggia per ora (mm)"));
       const barre = el("div", undefined, "barre-ore-box");
       box.append(barre);
-      disegnaBarre(barre, r.ore.map((o) => ({ etichetta: fmt(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
+      disegnaBarre(barre, r.ore.map((o) => ({ etichetta: oraInizio(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
       box.append(tabellaOre(r.ore));
       messaggio.textContent = "";
     } catch (err) {

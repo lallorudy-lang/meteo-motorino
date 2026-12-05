@@ -1,4 +1,4 @@
-import { puntoCardinale } from "../motore.js";
+import { puntoCardinale, oraInizio, oraFine } from "../motore.js";
 // Mappa delle gocce: il tragitto, un segno per punto e ora, la barra delle ore.
 // Costruita con l'API del DOM: i nomi arrivano come testo, mai come HTML.
 
@@ -23,7 +23,6 @@ export function svgPunto(livello) {
   return `<svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true">${GOCCIA(0, 14, 0.95, COLORI[2])}${GOCCIA(15, 0, 1.05, COLORI[2])}${GOCCIA(28, 16, 0.95, COLORI[2])}</svg>`;
 }
 
-const fmt = (n) => String(n).padStart(2, "0");
 const mmf = (x) => (x === null || x === undefined ? "-" : x.toFixed(1).replace(".", ","));
 const testoLivello = (l) => (l === null || l === undefined ? "dati mancanti" : NOMI[l]);
 const isWeb = () => typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
@@ -106,8 +105,8 @@ export function creaMappa(contenitore, { punti, km = 0, percorso = null }) {
     bottoni = ore.map((o, i) => {
       const b = el("button", undefined, "ora " + (o.livello === null ? "lnd" : `l${o.livello}`));
       b.type = "button";
-      b.append(el("span", fmt(o.ora)), el("span", (o.livello === null ? "?" : SIMBOLI[o.livello]) + (o.raffiche_forti ? "💨" : ""), "simbolo"));
-      b.setAttribute("aria-label", `Ore ${fmt(o.ora)}-${fmt(o.ora + 1)}: ${o.giudizio}`);
+      b.append(el("span", oraInizio(o.ora)), el("span", (o.livello === null ? "?" : SIMBOLI[o.livello]) + (o.raffiche_forti ? "💨" : ""), "simbolo"));
+      b.setAttribute("aria-label", `Ore ${oraInizio(o.ora)}-${oraFine(o.ora + 1)}: ${o.giudizio}`);
       b.title = b.getAttribute("aria-label");
       b.addEventListener("click", () => scegli(i, ore));
       return b;
@@ -120,7 +119,7 @@ export function creaMappa(contenitore, { punti, km = 0, percorso = null }) {
     const o = ore[i];
     bottoni.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     bottoni[i].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    stato.textContent = `Ore ${fmt(o.ora)}-${fmt(o.ora + 1)}: ${o.giudizio}`;
+    stato.textContent = `Ore ${oraInizio(o.ora)}-${oraFine(o.ora + 1)}: ${o.giudizio}`;
     if (!mappa) return;
     punti.forEach((p, k) => {
       const liv = o.livelli[p.nome];
@@ -144,7 +143,7 @@ export function creaMappa(contenitore, { punti, km = 0, percorso = null }) {
 
 function dettaglio(nome, o, liv, v) {
   const box = el("div");
-  box.append(el("b", nome), document.createTextNode(` · ore ${fmt(o.ora)}-${fmt(o.ora + 1)}`));
+  box.append(el("b", nome), document.createTextNode(` · ore ${oraInizio(o.ora)}-${oraFine(o.ora + 1)}`));
   const t = document.createElement("table");
   t.className = "dett";
   const righe = [

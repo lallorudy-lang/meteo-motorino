@@ -5,7 +5,7 @@ import { cercaCitta } from "../fonti/citta.js";
 import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js";
 import { conLimite } from "../rete.js";
 import {
-  combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm, puntoCardinale,
+  combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm, puntoCardinale, oraInizio, oraFine, quando,
 } from "../motore.js";
 import { creaMappa } from "./mappa.js";
 import { disegnaBarre } from "./barre.js";
@@ -54,7 +54,7 @@ function primaOraDi(giorno, adesso, dalle) {
  * avvisa(risultato) viene chiamata una volta, alla fine: l'ensemble arriva insieme alle previsioni.
  */
 export async function calcolaPartenza(
-  { da, a, giorno, durata_min, dalle = 6, alle = 23, adesso },
+  { da, a, giorno, durata_min, dalle = 0, alle = 24, adesso },
   fonti = { orarioPunto: orarioPuntoVero },
   avvisa = () => {},
 ) {
@@ -99,17 +99,30 @@ export async function calcolaPartenza(
     else if (intermedi.length) note.push("Punti intermedi in linea d'aria, non lungo la strada: sono indicativi");
   }
   const durata = durata_min ?? (a ? durataStimata(km) : 0);
-  const primaOra = primaOraDi(giorno, adesso, dalle);
+  // Oggi: le prossime 24 ore, anche oltre la mezzanotte. Altro giorno: la giornata scelta.
+  const oggi = Boolean(adesso) && adesso.slice(0, 10) === giorno;
+  const primaOra = primaOraDi(giorno, adesso, oggi ? 0 : dalle);
+  const fineOre = oggi ? primaOra + 24 : alle;
+  const nellaFascia = (o) => o.ora % 24 >= dalle && o.ora % 24 < alle;
 
   const risposte = await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, giorno)));
   const conEnsemble = risposte.every((r) => r.ens);
   if (!conEnsemble) note.push("Senza ensemble: uso solo i modelli");
-  const ore = punti.map((p, i) => ({ nome: p.nome, ore: orePuntoDaRisposte(risposte[i].det, risposte[i].ens, giorno) }));
+  const domani = new Date(Date.parse(`${giorno}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const risposteDomani = oggi ? await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, domani))) : null;
+  const ore = punti.map((p, i) => {
+    const lista = orePuntoDaRisposte(risposte[i].det, risposte[i].ens, giorno);
+    if (risposteDomani) {
+      const dopo = orePuntoDaRisposte(risposteDomani[i].det, risposteDomani[i].ens, domani);
+      lista.push(...dopo.map((o) => ({ ...o, ora: o.ora + 24 })));
+    }
+    return { nome: p.nome, ore: lista };
+  });
   const frazioni = frazioniRotta ?? punti.map((p) => (km ? distanzaKm(punti[0].lat, punti[0].lon, p.lat, p.lon) / km : 0));
   const datiPartenze = ore.map((p, i) => ({ nome: p.nome, frazione: frazioni[i], ore: p.ore }));
 
-  const oreCombinate = combinaOre(ore, primaOra, alle);
-  const lista = partenze(datiPartenze, durata, primaOra, alle);
+  const oreCombinate = combinaOre(ore, primaOra, fineOre).filter(nellaFascia);
+  const lista = partenze(datiPartenze, durata, primaOra, fineOre, oggi ? 47 : 23).filter(nellaFascia);
   if (!lista.length) note.push("Nessun orario rimasto oggi");
   const risultato = {
     punti, km, percorso, km_strada: kmStrada, durata_min: durata, ore: oreCombinate, partenze: lista,
@@ -164,9 +177,18 @@ export function tabellaOre(ore) {
   const testa = el("tr");
   ["Ora", "Temp", "Vento", "Raffiche", "Pioggia mm", "Probabilità", "Ensemble", "Giudizio"].forEach((t) => testa.append(el("th", t)));
   tabella.append(testa);
+  let domani = false;
   for (const o of ore) {
+    if (o.ora >= 24 && !domani) {
+      domani = true;
+      const riga = el("tr");
+      const cella = el("th", "Domani");
+      cella.colSpan = 8;
+      riga.append(cella);
+      tabella.append(riga);
+    }
     const tr = el("tr");
-    [`${fmt(o.ora)}-${fmt(o.ora + 1)}`, manca(o.temp) ? "-" : `${o.temp}°`,
+    [`${oraInizio(o.ora)}-${oraFine(o.ora + 1)}`, manca(o.temp) ? "-" : `${o.temp}°`,
       manca(o.vento) ? "-" : `${o.vento} km/h ${puntoCardinale(o.direzione)}`.trim(), manca(o.raffiche) ? "-" : `${o.raffiche} km/h`,
       manca(o.mm) ? "-" : mm(o.mm), manca(o.prob) ? "-" : `${o.prob}%`, manca(o.ensemble_pct) ? "-" : `${o.ensemble_pct}%`, o.giudizio]
       .forEach((t) => tr.append(el("td", String(t))));
@@ -203,8 +225,8 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
   durata.input.placeholder = "vuoto = stima";
   durata.input.min = "5";
   durata.input.max = "600";
-  const dalleSel = selectOre("partenza-dalle", Array.from({ length: 24 }, (_, i) => i), 6);
-  const alleSel = selectOre("partenza-alle", Array.from({ length: 24 }, (_, i) => i + 1), 23);
+  const dalleSel = selectOre("partenza-dalle", Array.from({ length: 24 }, (_, i) => i), 0);
+  const alleSel = selectOre("partenza-alle", Array.from({ length: 24 }, (_, i) => i + 1), 24);
   const fasciaLabel = el("label", "Fascia oraria", "etichetta");
   fasciaLabel.htmlFor = "partenza-dalle";
   const fascia = el("div", undefined, "fascia");
@@ -468,7 +490,7 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
       classe = "banner no";
     } else {
       const fasciaTesto = stato.rimaste
-        ? (stato.rimaste.dalle === stato.rimaste.alle - 1 ? `alle ${fmt(stato.rimaste.dalle)}:00` : `tra le ${fmt(stato.rimaste.dalle)}:00 e le ${fmt(stato.rimaste.alle - 1)}:00`)
+        ? (stato.rimaste.dalle === stato.rimaste.alle - 1 ? `alle ${quando(stato.rimaste.dalle)}` : `tra le ${quando(stato.rimaste.dalle)} e le ${quando(stato.rimaste.alle - 1)}`)
         : (c && c.consigliabile ? "" : "nessun orario davvero buono");
       if (stato.tipo === "vecchio") {
         testo = `Dati di ${Math.round(stato.minuti / 60)} ore fa${perGiorno}: aggiorna prima di partire. Ultimo consiglio: ${fasciaTesto} (${punti}).`;
@@ -490,8 +512,8 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
       : !cons
         ? "Dati insufficienti per consigliare un orario."
         : cons.consigliabile
-          ? `Orari di partenza consigliati: tra le ${fmt(cons.dalle)}:00 e le ${fmt(cons.alle - 1)}:00 per un viaggio di ${r.durata_min} minuti`
-          : `Nessun orario davvero buono. La partenza meno sfavorevole è alle ${fmt(cons.dalle)}:00 per un viaggio di ${r.durata_min} minuti`;
+          ? `Orari di partenza consigliati: tra le ${quando(cons.dalle)} e le ${quando(cons.alle - 1)} per un viaggio di ${r.durata_min} minuti`
+          : `Nessun orario davvero buono. La partenza meno sfavorevole è alle ${quando(cons.dalle)} per un viaggio di ${r.durata_min} minuti`;
     box.append(el("p", testo, cons && cons.consigliabile ? "banner ok" : "banner no"));
     const btnPref = el("button", "☆ Salva questo tragitto", "pulsante");
     btnPref.type = "button";
@@ -503,7 +525,7 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
     });
     box.append(btnPref);
     if (r.note.length) box.append(el("p", r.note.join(" · "), "nota"));
-    if (cons) box.append(el("p", `Fasce: ${r.fasce.map((f) => `${fmt(f.dalle)}-${fmt(f.alle)} ${f.giudizio}`).join(" · ")}`, "fasce"));
+    if (cons) box.append(el("p", `Fasce: ${r.fasce.map((f) => `${oraInizio(f.dalle)}-${oraFine(f.alle)} ${f.giudizio}`).join(" · ")}`, "fasce"));
     const mappaBox = el("div", undefined, "mappa-contenitore");
     box.append(mappaBox);
     const mappa = creaMappa(mappaBox, { punti: r.punti, km: r.km, percorso: r.percorso });
@@ -512,7 +534,7 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
     box.append(el("h3", "Pioggia per ora (mm)"));
     const barreBox = el("div", undefined, "barre-ore-box");
     box.append(barreBox);
-    disegnaBarre(barreBox, r.ore.map((o) => ({ etichetta: fmt(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
+    disegnaBarre(barreBox, r.ore.map((o) => ({ etichetta: oraInizio(o.ora), mm: o.mm, livello: o.livello })), { unita: "mm" });
     box.append(tabellaOre(r.ore));
   }
 }

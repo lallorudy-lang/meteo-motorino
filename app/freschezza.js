@@ -74,6 +74,12 @@ export function partenzeRimaste(consiglio, ora, minuti) {
  */
 export function statoUltimo(u, adessoMs = Date.now()) {
   const ora = oraNelFuso(adessoMs, u.fuso);
+  // Un consiglio con ore da 24 in su riguarda il giorno dopo: dopo mezzanotte si riporta a oggi.
+  const dopo = new Date(Date.parse(`${u.giorno}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  if (dopo === ora.giorno && u.consiglio?.alle > 24) {
+    const c = u.consiglio;
+    u = { ...u, giorno: dopo, consiglio: { ...c, dalle: Math.max(0, c.dalle - 24), alle: c.alle - 24 } };
+  }
   if (u.giorno < ora.giorno) return { tipo: "storico" };
   const rimaste = u.giorno === ora.giorno ? partenzeRimaste(u.consiglio, ora.ora, ora.minuti) : (u.consiglio?.consigliabile ? { dalle: u.consiglio.dalle, alle: u.consiglio.alle } : null);
   if (u.giorno === ora.giorno && u.consiglio?.consigliabile && !rimaste) return { tipo: "storico" };
