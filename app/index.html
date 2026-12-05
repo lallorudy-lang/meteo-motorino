@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Meteo Motorino</title>
+  <title>Meteo Trail</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1f6fd1">
   <link rel="apple-touch-icon" href="icona-192.png">
@@ -16,13 +16,14 @@
 </head>
 <body>
   <header class="intestazione">
-    <h1>Meteo Motorino</h1>
+    <h1>Meteo Trail</h1>
     <p class="sottotitolo">Quando partire senza bagnarsi</p>
   </header>
 
   <section class="preferiti-barra" aria-label="Tragitti preferiti">
     <div id="preferiti" class="preferiti"></div>
     <button type="button" id="pulsante-qui" class="pulsante">📍 Qui</button>
+    <p id="esito-qui" class="esito" role="status" aria-live="polite"></p>
   </section>
 
   <nav class="schede" role="tablist" aria-label="Sezioni">
@@ -80,7 +81,7 @@
       <li><a href="https://www.arpa.piemonte.it/" target="_blank" rel="noopener">ARPA Piemonte</a></li>
     </ul>
     <p>Dati: Open-Meteo (CC BY 4.0). Cartina: © OpenStreetMap.</p>
-    <p class="versione">Versione 2026-12-05 · Gara</p>
+    <p class="versione">Versione 2026-12-05 · Trail</p>
     <p class="firma">Powered by Rudy Lallo</p>
   </footer>
 

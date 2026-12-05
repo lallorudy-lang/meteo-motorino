@@ -1,6 +1,6 @@
 {
-  "name": "Meteo Motorino",
-  "short_name": "Motorino",
+  "name": "Meteo Trail",
+  "short_name": "Meteo Trail",
   "description": "Quando partire in motorino senza bagnarsi.",
   "lang": "it",
   "start_url": "./",

@@ -91,17 +91,21 @@ function collegaQui() {
   });
 }
 
+const esitoQui = (messaggio) => { document.getElementById("esito-qui").textContent = messaggio; };
+
 function chiediPosizione() {
-  if (!navigator.geolocation) return esito("Il browser non permette di usare la posizione: scrivi la città di partenza.");
+  if (!navigator.geolocation) return esitoQui("Il browser non permette di usare la posizione: scrivi la città.");
+  esitoQui("Cerco la posizione…");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const luogo = { etichetta: "La mia posizione", nome: "La mia posizione",
         regione: "", paese: "", codice_paese: "", lat: pos.coords.latitude, lon: pos.coords.longitude, fuso: null };
+      // Le schede restano dove sono: ognuna riceve la posizione.
       document.dispatchEvent(new CustomEvent("posizione", { detail: luogo }));
-      apriScheda("partenza");
+      esitoQui("Posizione del telefono scelta in Partenza, Adesso e Più giorni.");
     },
-    () => esito("Posizione non disponibile: scrivi la città di partenza."),
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    () => esitoQui("Posizione non disponibile: controlla il GPS e il permesso, oppure scrivi la città."),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
   );
 }
 

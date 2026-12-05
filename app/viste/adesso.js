@@ -87,6 +87,8 @@ export function montaAdesso(contenitore, { cerca = cercaCitta, fonti = { orarioP
     }, 350);
   });
 
+  document.addEventListener("posizione", (ev) => scegli(ev.detail));
+
   async function scegli(luogo) {
     suggerimenti.replaceChildren();
     input.value = luogo.etichetta;

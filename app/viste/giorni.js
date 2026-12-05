@@ -87,6 +87,13 @@ export function montaGiorni(contenitore, { cerca = cercaCitta, fonti = { giorniC
     form.querySelectorAll(".omonimi").forEach((s) => s.remove());
   });
 
+  document.addEventListener("posizione", (ev) => {
+    form.querySelectorAll(".omonimi").forEach((s) => s.remove());
+    scelto = ev.detail;
+    cittaInput.value = ev.detail.nome;
+    form.requestSubmit();
+  });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     messaggio.textContent = "Calcolo in corso…";
