@@ -93,12 +93,25 @@ function collegaQui() {
 
 const esitoQui = (messaggio) => { document.getElementById("esito-qui").textContent = messaggio; };
 
+/** Nome del paese o della città in cui si trova il telefono; null se il servizio non risponde. */
+async function nomeDelPosto(lat, lon) {
+  try {
+    const q = new URLSearchParams({ format: "jsonv2", zoom: "14", addressdetails: "1", "accept-language": "it", lat, lon });
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?${q}`, { signal: AbortSignal.timeout(5000) });
+    const a = (await r.json()).address || {};
+    return a.city || a.town || a.village || a.municipality || null;
+  } catch {
+    return null;
+  }
+}
+
 function chiediPosizione() {
   if (!navigator.geolocation) return esitoQui("Il browser non permette di usare la posizione: scrivi la città.");
   esitoQui("Cerco la posizione…");
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const luogo = { etichetta: "La mia posizione", nome: "La mia posizione",
+    async (pos) => {
+      const posto = await nomeDelPosto(pos.coords.latitude, pos.coords.longitude);
+      const luogo = { etichetta: posto ? `${posto} (la mia posizione)` : "La mia posizione", nome: posto || "La mia posizione",
         regione: "", paese: "", codice_paese: "", lat: pos.coords.latitude, lon: pos.coords.longitude, fuso: null };
       // Le schede restano dove sono: ognuna riceve la posizione.
       document.dispatchEvent(new CustomEvent("posizione", { detail: luogo }));

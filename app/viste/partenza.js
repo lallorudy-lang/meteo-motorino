@@ -434,8 +434,10 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
   document.addEventListener("posizione", (ev) => {
     togliTutti();
     stato.da = { citta: ev.detail, via: null };
-    cittaDa.input.value = ev.detail.nome;
+    cittaDa.input.value = ev.detail.etichetta;
+    viaDa.input.value = "";
     viaDa.wrap.hidden = true;
+    messaggio.textContent = "Partenza impostata: scrivi l'arrivo e tocca Calcola.";
     cittaA.input.focus();
   });
 

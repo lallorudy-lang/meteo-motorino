@@ -4,7 +4,7 @@ const PREFISSO = "meteo-motorino-";
 const VERSIONE = "meteo-motorino-v2";
 const GUSCIO = [
   "./", "index.html", "stile.css", "principale.js", "preferiti.js", "motore.js", "rete.js", "freschezza.js",
-  "fonti/openmeteo.js", "viste/partenza.js", "viste/mappa.js", "viste/giorni.js", "viste/gpx.js", "fonti/gpx.js", "manifest.json",
+  "fonti/openmeteo.js", "viste/partenza.js", "viste/mappa.js", "viste/giorni.js", "viste/gpx.js", "fonti/gpx.js", "fonti/citta.js", "fonti/indirizzi.js", "fonti/percorso.js", "viste/adesso.js", "viste/barre.js", "manifest.json",
   "icona-192.png", "icona-512.png",
 ];
 const GUSCIO_ASSOLUTI = new Set(GUSCIO.map((p) => new URL(p, self.location).href));

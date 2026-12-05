@@ -90,7 +90,7 @@ export function montaGiorni(contenitore, { cerca = cercaCitta, fonti = { giorniC
   document.addEventListener("posizione", (ev) => {
     form.querySelectorAll(".omonimi").forEach((s) => s.remove());
     scelto = ev.detail;
-    cittaInput.value = ev.detail.nome;
+    cittaInput.value = ev.detail.etichetta;
     form.requestSubmit();
   });
 
