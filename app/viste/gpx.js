@@ -115,12 +115,107 @@ export function montaGpx(contenitore) {
         };
       }), 0);
 
-      risultato.append(tabellaGara(righe));
+      risultato.append(profiloGara(gara, righe), tabellaGara(righe));
       messaggio.textContent = "";
     } catch (err) {
       messaggio.textContent = err.message;
     }
   });
+}
+
+/** I dati di una tappa come coppie [nome, valore], per la finestra del profilo. */
+function datiTappa(r) {
+  const o = r.meteo || {};
+  const v = (x, unita = "") => (manca(x) ? "-" : `${x}${unita}`);
+  const { livello } = valutaOra(r.meteo);
+  return [
+    ["Quota prevista", v(r.quota, " m")], ["Km", r.km.toFixed(1).replace(".", ",")],
+    ["Temperatura", v(o.temp, "°")], ["Percepita", v(o.percepita, "°")],
+    ["Vento", manca(o.vento) ? "-" : `${o.vento} km/h ${puntoCardinale(o.direzione)}`.trim()],
+    ["Raffiche", v(o.raffiche, " km/h")], ["Pioggia", manca(o.mm) ? "-" : `${mm(o.mm)} mm`],
+    ["Probabilità", v(o.prob, "%")], ["Ensemble", v(o.ensemble_pct, "%")],
+    ["Neve", manca(o.neve) ? "-" : `${mm(o.neve)} cm`], ["Zero termico", v(o.zero, " m")],
+    ["Giudizio", (livello === null ? "dati mancanti" : LIVELLI[livello]) + (o.raffiche >= RAFFICHE_FORTI ? ", raffiche forti" : "")],
+  ];
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, attributi, testo) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attributi)) e.setAttribute(k, v);
+  if (testo !== undefined) e.textContent = testo;
+  return e;
+}
+
+/** Profilo altimetrico con le ore segnate, cursore e finestra con i dati della tappa scelta. */
+function profiloGara(gara, righe) {
+  const box = el("div", undefined, "profilo");
+  box.append(el("h3", "Profilo del percorso"));
+  const L = 340, A = 170, sx = 40, dx = 10, su = 12, giu = 24;
+  const quote = gara.profilo?.map(([, q]) => q);
+  const minimo = quote ? Math.min(...quote) : 0;
+  const massimo = quote ? Math.max(...quote) : 1;
+  const x = (km) => sx + (km / (gara.km || 1)) * (L - sx - dx);
+  const y = (q) => su + (1 - (q - minimo) / (massimo - minimo || 1)) * (A - su - giu);
+  let linea = null, punto = null;
+  if (gara.profilo) {
+    const disegno = svg("svg", { viewBox: `0 0 ${L} ${A}`, width: "100%", role: "img", "aria-label": `Profilo altimetrico, da ${minimo} a ${massimo} metri` });
+    const passo = Math.max(1, Math.floor(gara.profilo.length / 600));
+    const scelti = gara.profilo.filter((_, i) => i % passo === 0 || i === gara.profilo.length - 1 || quote[i] === massimo);
+    const traccia = scelti.map(([k, q]) => `${x(k).toFixed(1)},${y(q).toFixed(1)}`).join(" ");
+    disegno.append(
+      svg("polygon", { points: `${x(0)},${A - giu} ${traccia} ${x(gara.km)},${A - giu}`, fill: "#1f6fd1", "fill-opacity": 0.18 }),
+      svg("polyline", { points: traccia, fill: "none", stroke: "#1f6fd1", "stroke-width": 2 }),
+      svg("text", { x: 2, y: su + 4, "font-size": 10, fill: "currentColor" }, `${massimo} m`),
+      svg("text", { x: 2, y: A - giu, "font-size": 10, fill: "currentColor" }, `${minimo} m`),
+      svg("text", { x: x(gara.km), y: A - 2, "font-size": 10, "text-anchor": "end", fill: "currentColor" }, `${Math.round(gara.km)} km`),
+    );
+    // Un segno a ogni tappa; l'ora si scrive solo se c'è spazio, per non sovrapporre le etichette.
+    let ultima = -99;
+    righe.forEach((r, i) => {
+      const segno = svg("circle", { cx: x(r.km), cy: y(r.quota), r: 3.5, fill: "#1c2430" });
+      segno.addEventListener("click", () => scegli(i));
+      disegno.append(segno);
+      if (x(r.km) - ultima >= 32) {
+        ultima = x(r.km);
+        disegno.append(svg("text", { x: x(r.km), y: A - 13, "font-size": 9, "text-anchor": x(r.km) > L - 25 ? "end" : "middle", fill: "currentColor" }, r.orologio));
+      }
+    });
+    linea = svg("line", { y1: su, y2: A - giu, stroke: "#d9480f", "stroke-width": 1.5 });
+    punto = svg("circle", { r: 6, fill: "#d9480f" });
+    disegno.append(linea, punto);
+    box.append(disegno);
+  }
+  const cursore = input("range", { min: 0, max: righe.length - 1, step: 1, value: 0 });
+  cursore.setAttribute("aria-label", "Scorri lungo il percorso");
+  cursore.style.width = "100%";
+  const finestra = el("div", undefined, "finestra-meteo");
+  finestra.setAttribute("aria-live", "polite");
+  finestra.style.cssText = "border:1px solid #9cc3ee;border-radius:12px;padding:10px;margin:8px 0";
+  box.append(cursore, finestra);
+
+  function scegli(i) {
+    const r = righe[i];
+    cursore.value = String(i);
+    if (linea) {
+      linea.setAttribute("x1", x(r.km));
+      linea.setAttribute("x2", x(r.km));
+      punto.setAttribute("cx", x(r.km));
+      punto.setAttribute("cy", y(r.quota));
+    }
+    const titolo = el("b", `Ore ${r.orologio}${r.giornoDopo ? " (giorno dopo)" : ""}${r.alto ? " · punto più alto" : ""}`);
+    const tabella = el("table", undefined, "dett");
+    tabella.style.width = "100%";
+    for (const [a, b] of datiTappa(r)) {
+      const tr = el("tr");
+      tr.append(el("td", a), el("td", b));
+      tabella.append(tr);
+    }
+    finestra.replaceChildren(titolo, tabella);
+  }
+  cursore.addEventListener("input", () => scegli(Number(cursore.value)));
+  scegli(0);
+  return box;
 }
 
 function tabellaGara(righe) {

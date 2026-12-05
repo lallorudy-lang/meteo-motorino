@@ -29,7 +29,7 @@ self.addEventListener("activate", (evento) => {
 
 async function retePoiCache(richiesta, navigazione) {
   try {
-    const risposta = await fetch(richiesta);
+    const risposta = await fetch(richiesta, { cache: "no-cache" });
     if (risposta.ok) {
       const cache = await caches.open(VERSIONE);
       await cache.put(richiesta, risposta.clone());

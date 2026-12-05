@@ -80,5 +80,6 @@ export function tappeGara(coordinate, quote, durataMin) {
     if (uguale) Object.assign(uguale, alto, { minuti: uguale.minuti });
     else tappe.push(alto);
   }
-  return { tappe: tappe.sort((a, b) => a.minuti - b.minuti), km: km.at(-1), salita: Math.round(salita) };
+  return { tappe: tappe.sort((a, b) => a.minuti - b.minuti), km: km.at(-1), salita: Math.round(salita),
+    profilo: alt[0] === null ? null : km.map((k, i) => [k, alt[i]]) };
 }
