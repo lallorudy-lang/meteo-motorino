@@ -106,16 +106,15 @@ export function montaGpx(contenitore) {
       risultato.append(mappaBox);
       const punti = righe.map((r) => ({ nome: r.nome, lat: r.lat, lon: r.lon }));
       mappa = creaMappa(mappaBox, { punti, km: gara.km, percorso: coordinate });
-      mappa.mostraOre(righe.map((r) => {
-        const livello = valutaOra(r.meteo).livello;
-        return {
-          ora: r.ora, livello, giudizio: livello === null ? "dati mancanti" : LIVELLI[livello],
-          raffiche_forti: (r.meteo?.raffiche ?? 0) >= RAFFICHE_FORTI,
-          livelli: { [r.nome]: livello }, per_punto: { [r.nome]: r.meteo },
-        };
-      }), 0);
+      let evidenzia = () => {};
+      const profilo = profiloGara(gara, righe, (i) => evidenzia(i));
+      evidenzia = mappa.mostraTappe(righe.map((r) => ({
+        ora: r.ora, livello: valutaOra(r.meteo).livello, forti: (r.meteo?.raffiche ?? 0) >= RAFFICHE_FORTI,
+        titolo: `${r.nome}, ore ${r.orologio}`, contenuto: () => schedaTappa(r),
+      })), (i) => profilo.scegli(i));
+      evidenzia(0);
 
-      risultato.append(profiloGara(gara, righe), tabellaGara(righe));
+      risultato.append(profilo.box, tabellaGara(righe));
       messaggio.textContent = "";
     } catch (err) {
       messaggio.textContent = err.message;
@@ -139,6 +138,21 @@ function datiTappa(r) {
   ];
 }
 
+/** Titolo e dati di una tappa: la stessa finestra sotto il profilo e sulla cartina. */
+function schedaTappa(r) {
+  const box = el("div");
+  const titolo = el("b", `Ore ${r.orologio}${r.giornoDopo ? " (giorno dopo)" : ""}${r.alto ? " · punto più alto" : ""}`);
+  const tabella = el("table", undefined, "dett");
+  tabella.style.width = "100%";
+  for (const [a, b] of datiTappa(r)) {
+    const tr = el("tr");
+    tr.append(el("td", a), el("td", b));
+    tabella.append(tr);
+  }
+  box.append(titolo, tabella);
+  return box;
+}
+
 const SVG = "http://www.w3.org/2000/svg";
 function svg(tag, attributi, testo) {
   const e = document.createElementNS(SVG, tag);
@@ -148,7 +162,7 @@ function svg(tag, attributi, testo) {
 }
 
 /** Profilo altimetrico con le ore segnate, cursore e finestra con i dati della tappa scelta. */
-function profiloGara(gara, righe) {
+function profiloGara(gara, righe, onScegli) {
   const box = el("div", undefined, "profilo");
   box.append(el("h3", "Profilo del percorso"));
   const L = 340, A = 170, sx = 40, dx = 10, su = 12, giu = 24;
@@ -203,19 +217,12 @@ function profiloGara(gara, righe) {
       punto.setAttribute("cx", x(r.km));
       punto.setAttribute("cy", y(r.quota));
     }
-    const titolo = el("b", `Ore ${r.orologio}${r.giornoDopo ? " (giorno dopo)" : ""}${r.alto ? " · punto più alto" : ""}`);
-    const tabella = el("table", undefined, "dett");
-    tabella.style.width = "100%";
-    for (const [a, b] of datiTappa(r)) {
-      const tr = el("tr");
-      tr.append(el("td", a), el("td", b));
-      tabella.append(tr);
-    }
-    finestra.replaceChildren(titolo, tabella);
+    finestra.replaceChildren(schedaTappa(r));
+    onScegli(i);
   }
   cursore.addEventListener("input", () => scegli(Number(cursore.value)));
   scegli(0);
-  return box;
+  return { box, scegli };
 }
 
 function tabellaGara(righe) {

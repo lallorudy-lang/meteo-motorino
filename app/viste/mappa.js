@@ -132,13 +132,42 @@ export function creaMappa(contenitore, { punti, km = 0, percorso = null }) {
     });
   }
 
+  /**
+   * Gara: ogni punto ha il suo orario di passaggio e la sua finestra, sempre piena.
+   * tappe[i] = { ora, livello, forti, titolo, contenuto() } nello stesso ordine di punti.
+   * Restituisce la funzione che evidenzia la tappa i (senza aprire la finestra).
+   */
+  function mostraTappe(tappe, onScegli = () => {}) {
+    const evidenzia = (i) => {
+      bottoni.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+      stato.textContent = tappe[i].titolo;
+    };
+    bottoni = tappe.map((t, i) => {
+      const b = el("button", undefined, "ora " + (t.livello === null ? "lnd" : `l${t.livello}`));
+      b.type = "button";
+      b.append(el("span", oraInizio(t.ora)), el("span", (t.livello === null ? "?" : SIMBOLI[t.livello]) + (t.forti ? "💨" : ""), "simbolo"));
+      b.setAttribute("aria-label", t.titolo);
+      b.addEventListener("click", () => { onScegli(i); marker[i]?.openPopup(); });
+      return b;
+    });
+    barra.replaceChildren(...bottoni);
+    marker.forEach((m, i) => {
+      const t = tappe[i];
+      m.setIcon(icona(t.livello, t.forti));
+      m.bindPopup(t.contenuto(), { maxHeight: 230 });
+      m.on("click", () => onScegli(i));
+      zone[i].setStyle({ fillColor: t.livello === null ? GRIGIO : COLORI[t.livello], fillOpacity: t.livello ? 0.22 : 0.08 });
+    });
+    return evidenzia;
+  }
+
   function distruggi() {
     if (mappa) mappa.remove();
     mappa = null;
     contenitore.replaceChildren();
   }
 
-  return { mostraOre, distruggi };
+  return { mostraOre, mostraTappe, distruggi };
 }
 
 function dettaglio(nome, o, liv, v) {
