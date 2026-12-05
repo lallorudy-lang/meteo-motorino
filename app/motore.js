@@ -13,7 +13,13 @@ export const MODELLI = {
   ukmo_seamless: "UKMO (inglese)",
   italia_meteo_arpae_icon_2i: "ItaliaMeteo-ARPAE",
 };
-const CHIAVI_MODELLI = Object.keys(MODELLI);
+// Modelli presenti solo in alcune zone d'Europa: contano quando la fonte li fornisce.
+const MODELLI_LOCALI = {
+  meteoswiss_icon_seamless: "MeteoSwiss", metno_nordic: "MET Norway",
+  knmi_harmonie_arome_europe: "KNMI", dmi_harmonie_arome_europe: "DMI",
+};
+const NOMI_MODELLI = { ...MODELLI, ...MODELLI_LOCALI };
+const CHIAVI_MODELLI = Object.keys(NOMI_MODELLI);
 export const GIORNI_IT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 export const RAFFICHE_FORTI = 45;
 export const LIVELLI = ["ok", "a rischio", "pioggia probabile"];
@@ -235,7 +241,7 @@ export function analizzaGiorni(dati, ens, oggi, finestreExtra) {
     const e = ensg[giorno] ?? null;
     let avviso = null;
     if (n >= 3 && Math.max(...pv) - Math.min(...pv) >= 10 && Math.max(...pv) >= 3 * Math.max(md, 1)) {
-      const alti = Object.entries(prec).filter(([, v]) => v >= 3 * Math.max(md, 1)).map(([m]) => MODELLI[m]);
+      const alti = Object.entries(prec).filter(([, v]) => v >= 3 * Math.max(md, 1)).map(([m]) => NOMI_MODELLI[m]);
       avviso = `modelli molto divisi: ${alti.join(", ")} danno molta più pioggia degli altri; `
         + `la mediana (${mm(md)} mm) è più rappresentativa della media (${mm(me)} mm), `
         + `ma lo scenario più piovoso (${mm(Math.max(...pv))} mm) resta possibile`;
@@ -259,7 +265,7 @@ export function analizzaGiorni(dati, ens, oggi, finestreExtra) {
       pioggia_mediana_mm: arrotonda(md, 1),
       pioggia_media_mm: arrotonda(me, 1),
       pioggia_max_mm: arrotonda(Math.max(...pv), 1),
-      pioggia_per_modello_mm: Object.fromEntries(Object.entries(prec).map(([m, v]) => [MODELLI[m], arrotonda(v, 1)])),
+      pioggia_per_modello_mm: Object.fromEntries(Object.entries(prec).map(([m, v]) => [NOMI_MODELLI[m], arrotonda(v, 1)])),
       modelli_con_pioggia: `${nPioggia}/${n}`,
       probabilita_pioggia_intervallo: pp.length ? [Math.min(...pp), Math.max(...pp)] : null,
       ensemble_ecmwf: e,
@@ -336,7 +342,11 @@ export function orePuntoDaRisposte(det, ens, giorno) {
     const k = j0 !== undefined ? j0 : i;
     const vv = vals("wind_speed_10m", k), dd = vals("wind_direction_10m", k);
     const ora = inizio.getUTCHours();
+    const pc = vals("apparent_temperature", k), zz = vals("freezing_level_height", k), nn = vals("snowfall", i);
     out.set(ora, {
+      percepita: pc.length ? arrotonda(mediana(pc)) : null,
+      zero: zz.length ? arrotonda(mediana(zz) / 10) * 10 : null,
+      neve: nn.length ? arrotonda(mediana(nn), 1) : null,
       n_modelli: pr.length,
       mm: pr.length ? arrotonda(mediana(pr), 1) : null,
       mm_max: pr.length ? arrotonda(Math.max(...pr), 1) : null,
@@ -406,7 +416,11 @@ export function combinaOre(punti, primaOra, alle) {
       ensemble_pct: massimo(campo("ensemble_pct")),
       prob_max: massimo(probs),
       raffiche,
-      temp: validi.length ? validi[0][1].temp : null,
+      // In montagna conta il punto peggiore: il più freddo e quello con più neve.
+      temp: minimo(campo("temp"), null),
+      percepita: minimo(campo("percepita"), null),
+      zero: minimo(campo("zero"), null),
+      neve: massimo(campo("neve")),
       modelli: minimo(validi.map(([, o]) => o.n_modelli), 0),
       dove_piove: punti.length > 1 ? validi.filter(([, , v]) => v.livello >= 1).map(([nome]) => nome) : [],
       per_punto: Object.fromEntries(perPunto),

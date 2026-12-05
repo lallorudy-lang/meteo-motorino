@@ -37,7 +37,7 @@ export async function calcolaAdesso(luogo, fonti = { orarioPunto: orarioPuntoVer
   const oreOggi = orePuntoDaRisposte(r.det, r.ens, adesso.giorno);
   const oreDomani = orePuntoDaRisposte(r.det, r.ens, giornoDopo(adesso.giorno));
   const ore = prossimeOre(oreOggi, oreDomani, adesso).map((o) => ({ ...o, livello: valutaOra(o).livello }));
-  return { luogo, fuso: r.fuso || luogo.fuso, ore };
+  return { luogo, fuso: r.fuso || luogo.fuso, ore, locali: r.locali || [] };
 }
 
 function el(tag, testo, classe) {
@@ -111,6 +111,7 @@ function disegna(r, box) {
     return;
   }
   box.append(el("p", `Prossime ${ORE} ore, dalle ${fmt(ora.ora)}:00 (ora locale del luogo).`, "nota"));
+  if (r.locali.length) box.append(el("p", `Modelli locali usati: ${r.locali.join(", ")}`, "nota"));
   box.append(el("h3", "Pioggia (mm)"));
   const barreBox = el("div", undefined, "barre-ore-box");
   box.append(barreBox);

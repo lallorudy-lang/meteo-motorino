@@ -1,6 +1,7 @@
 // Scheda Partenza: quando conviene partire per il viaggio da A a B.
 // calcolaPartenza è pura rispetto alla rete: riceve le fonti come parametro (si testa senza browser).
 import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js";
+import { puntoPiuAlto } from "../fonti/gpx.js";
 import { cercaCitta } from "../fonti/citta.js";
 import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js";
 import { conLimite } from "../rete.js";
@@ -37,6 +38,17 @@ export function oraLocale(fuso, quando = new Date()) {
     timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(quando).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/** Quota del punto del percorso più vicino a p, o undefined se mancano le quote. */
+function quotaVicina(coordinate, quote, p) {
+  if (!quote) return undefined;
+  let migliore, distanza = Infinity;
+  coordinate.forEach(([la, lo], i) => {
+    const d = (la - p.lat) ** 2 + (lo - p.lon) ** 2;
+    if (quote[i] !== null && d < distanza) { distanza = d; migliore = quote[i]; }
+  });
+  return migliore;
 }
 
 /** Ore di partenza di oggi: non si parte nel passato. adesso è "AAAA-MM-GGTHH:MM" nel fuso della partenza. */
@@ -84,12 +96,19 @@ export async function calcolaPartenza(
       percorso = rotta.coordinate;
       kmStrada = rotta.km;
       const pts = puntiLungoPercorso(percorso, Math.min(5, Math.floor(kmStrada / 15)));
-      intermedi = pts.map((p) => [`km ${Math.round(p.km)}`, p.lat, p.lon]);
-      frazioniRotta = [0, ...pts.map((p) => p.frazione), 1];
+      // Il punto più alto (se il percorso ha le quote) si controlla sempre.
+      const alto = puntoPiuAlto(percorso, rotta.quote);
+      const tappe = [
+        ...pts.map((p) => ({ ...p, nome: `km ${Math.round(p.km)}` })),
+        ...(alto ? [{ ...alto, nome: `punto più alto (${alto.quota} m)` }] : []),
+      ].sort((x, y) => x.frazione - y.frazione);
+      intermedi = tappe.map((p) => [p.nome, p.lat, p.lon, quotaVicina(percorso, rotta.quote, p)]);
+      frazioniRotta = [0, ...tappe.map((p) => p.frazione), 1];
     } else {
       intermedi = puntiIntermedi(da.lat, da.lon, a.lat, a.lon, km);
     }
-    punti = [...punti, ...intermedi.map(([nome, lat, lon]) => ({ nome, lat, lon })), { nome: a.nome, lat: a.lat, lon: a.lon }];
+    punti = [{ ...punti[0], quota: da.quota }, ...intermedi.map(([nome, lat, lon, quota]) => ({ nome, lat, lon, quota })),
+      { nome: a.nome, lat: a.lat, lon: a.lon, quota: a.quota }];
     // Nomi uguali (es. due "San Martino") farebbero collidere i risultati per punto: si distinguono qui.
     if (punti[0].nome === punti[punti.length - 1].nome) {
       punti[0] = { ...punti[0], nome: `${punti[0].nome} (partenza)` };
@@ -105,11 +124,13 @@ export async function calcolaPartenza(
   const fineOre = oggi ? primaOra + 24 : alle;
   const nellaFascia = (o) => o.ora % 24 >= dalle && o.ora % 24 < alle;
 
-  const risposte = await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, giorno)));
+  const risposte = await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, giorno, p.quota)));
   const conEnsemble = risposte.every((r) => r.ens);
   if (!conEnsemble) note.push("Senza ensemble: uso solo i modelli");
   const domani = new Date(Date.parse(`${giorno}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-  const risposteDomani = oggi ? await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, domani))) : null;
+  const risposteDomani = oggi ? await conLimite(4, punti.map((p) => () => fonti.orarioPunto(p.lat, p.lon, domani, p.quota))) : null;
+  const locali = [...new Set(risposte.flatMap((r) => r.locali || []))].sort();
+  if (locali.length) note.push(`Modelli locali usati: ${locali.join(", ")}`);
   const ore = punti.map((p, i) => {
     const lista = orePuntoDaRisposte(risposte[i].det, risposte[i].ens, giorno);
     if (risposteDomani) {
@@ -175,7 +196,7 @@ export function tabellaOre(ore) {
   const manca = (v) => v === null || v === undefined;
   const tabella = el("table", undefined, "tabella-ore");
   const testa = el("tr");
-  ["Ora", "Temp", "Vento", "Raffiche", "Pioggia mm", "Probabilità", "Ensemble", "Giudizio"].forEach((t) => testa.append(el("th", t)));
+  ["Ora", "Temp", "Percepita", "Vento", "Raffiche", "Pioggia mm", "Probabilità", "Ensemble", "Neve cm", "Zero termico", "Giudizio"].forEach((t) => testa.append(el("th", t)));
   tabella.append(testa);
   let domani = false;
   for (const o of ore) {
@@ -183,14 +204,15 @@ export function tabellaOre(ore) {
       domani = true;
       const riga = el("tr");
       const cella = el("th", "Domani");
-      cella.colSpan = 8;
+      cella.colSpan = 11;
       riga.append(cella);
       tabella.append(riga);
     }
     const tr = el("tr");
-    [`${oraInizio(o.ora)}-${oraFine(o.ora + 1)}`, manca(o.temp) ? "-" : `${o.temp}°`,
+    [`${oraInizio(o.ora)}-${oraFine(o.ora + 1)}`, manca(o.temp) ? "-" : `${o.temp}°`, manca(o.percepita) ? "-" : `${o.percepita}°`,
       manca(o.vento) ? "-" : `${o.vento} km/h ${puntoCardinale(o.direzione)}`.trim(), manca(o.raffiche) ? "-" : `${o.raffiche} km/h`,
-      manca(o.mm) ? "-" : mm(o.mm), manca(o.prob) ? "-" : `${o.prob}%`, manca(o.ensemble_pct) ? "-" : `${o.ensemble_pct}%`, o.giudizio]
+      manca(o.mm) ? "-" : mm(o.mm), manca(o.prob) ? "-" : `${o.prob}%`, manca(o.ensemble_pct) ? "-" : `${o.ensemble_pct}%`,
+      manca(o.neve) ? "-" : mm(o.neve), manca(o.zero) ? "-" : `${o.zero} m`, o.giudizio]
       .forEach((t) => tr.append(el("td", String(t))));
     tabella.append(tr);
   }

@@ -32,8 +32,9 @@ export async function calcolaGiorni({ luogo, dal, al, oggi }, fonti = { giorniCi
     fine = ultimo;
   }
   const giorni = Math.round((daIso(fine) - daIso(oggi)) / GIORNO_MS) + 1;
-  const { dati, ens } = await fonti.giorniCitta(luogo.lat, luogo.lon, giorni);
+  const { dati, ens, locali } = await fonti.giorniCitta(luogo.lat, luogo.lon, giorni);
   if (!ens) note.push("ensemble ECMWF non disponibile: affidabilità calcolata solo sui modelli");
+  if (locali?.length) note.push(`modelli locali usati: ${locali.join(", ")}`);
   const tutte = analizzaGiorni(dati, ens, oggi, []);
   const righe = tutte.filter((r) => r.data >= inizio && r.data <= fine);
   return { righe, note };

@@ -1,7 +1,7 @@
 // Scheda GPX: previsione su un percorso caricato da file. Riusa il motore di Partenza; non salva nulla.
 import { calcolaPartenza, oraLocale, tabellaOre } from "./partenza.js";
 import { orarioPunto } from "../fonti/openmeteo.js";
-import { leggiGpx } from "../fonti/gpx.js";
+import { leggiGpx, leggiQuote } from "../fonti/gpx.js";
 import { creaMappa } from "./mappa.js";
 import { disegnaBarre } from "./barre.js";
 import { distanzaKm, durataStimata, oraInizio, quando } from "../motore.js";
@@ -69,12 +69,15 @@ export function montaGpx(contenitore) {
     try {
       const file = $("gpx-file").files[0];
       if (!file) throw new Error("Scegli un file GPX");
-      const coordinate = leggiGpx(await file.text());
+      const testoGpx = await file.text();
+      const coordinate = leggiGpx(testoGpx);
+      const lette = leggiQuote(testoGpx);
+      const quote = lette.length === coordinate.length && lette.some((q) => q !== null) ? lette : null;
       let km = 0;
       for (let i = 1; i < coordinate.length; i++) km += distanzaKm(...coordinate[i - 1], ...coordinate[i]);
-      const estremo = (nome, [lat, lon]) => ({ nome, lat, lon });
-      const da = estremo("Partenza", coordinate[0]);
-      const a = estremo("Arrivo", coordinate[coordinate.length - 1]);
+      const estremo = (nome, i) => ({ nome, lat: coordinate[i][0], lon: coordinate[i][1], quota: quote?.[i] ?? undefined });
+      const da = estremo("Partenza", 0);
+      const a = estremo("Arrivo", coordinate.length - 1);
       const durata = $("gpx-durata").value ? Number($("gpx-durata").value) : Math.min(600, Math.max(5, Math.round(durataStimata(km))));
       const giorno = $("gpx-giorno").value;
       const prima = await orarioPunto(da.lat, da.lon, giorno);
@@ -82,7 +85,7 @@ export function montaGpx(contenitore) {
         { da, a, giorno, durata_min: durata, dalle: Number($("gpx-dalle").value), alle: Number($("gpx-alle").value),
           adesso: oraLocale(prima.fuso) },
         // km minimo 45: così il motore controlla almeno 3 punti intermedi anche nei giri brevi.
-        { orarioPunto, percorso: async () => ({ coordinate, km: Math.max(km, 45) }) },
+        { orarioPunto, percorso: async () => ({ coordinate, quote, km: Math.max(km, 45) }) },
       );
       const c = r.consiglio;
       const testo = !c ? "Nessun consiglio: dati insufficienti o nessun orario rimasto."
@@ -90,6 +93,8 @@ export function montaGpx(contenitore) {
           : `Nessun orario davvero buono. Meno sfavorevole: ${quando(c.dalle)}`;
       box.append(el("p", testo, c && c.consigliabile ? "banner ok" : "banner no"));
       box.append(el("p", `Percorso ${km.toFixed(1).replace(".", ",")} km, durata ${durata} minuti`, "nota"));
+      for (const n of r.note.filter((x) => x.startsWith("Modelli locali"))) box.append(el("p", n, "nota"));
+      box.append(el("p", quote ? "Meteo calcolato alle quote del file GPX." : "Il file non ha quote: uso quelle stimate dal servizio meteo.", "nota"));
       const mappaBox = el("div", undefined, "mappa-contenitore");
       box.append(mappaBox);
       mappa = creaMappa(mappaBox, { punti: r.punti, km, percorso: r.percorso });
