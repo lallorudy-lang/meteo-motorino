@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcolaPartenza } from "../viste/partenza.js?v=2026-12-06b";
-import { distanzaKm, durataStimata, MODELLI } from "../motore.js?v=2026-12-06b";
+import { calcolaPartenza } from "../viste/partenza.js?v=2026-12-06c";
+import { distanzaKm, durataStimata, MODELLI } from "../motore.js?v=2026-12-06c";
 
 const luogo = (nome, lat, lon, fuso = "Europe/Rome") => ({
   etichetta: nome, nome, regione: "", paese: "Italia", codice_paese: "IT", lat, lon, fuso,

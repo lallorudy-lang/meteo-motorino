@@ -1,6 +1,6 @@
 // Ricerca delle vie con OpenStreetMap (Nominatim). Regole del servizio: non più di una richiesta al secondo,
 // uso moderato. Le richieste si mettono in fila e si distanziano; i risultati si ricordano per la sessione.
-import { scaricaJSON } from "../rete.js?v=2026-12-06b";
+import { scaricaJSON } from "../rete.js?v=2026-12-06c";
 
 const URL_NOMINATIM = "https://nominatim.openstreetmap.org/search?";
 const INTERVALLO_MS = 1100;

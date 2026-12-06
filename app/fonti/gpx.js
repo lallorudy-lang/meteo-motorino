@@ -1,4 +1,4 @@
-import { distanzaKm } from "../motore.js?v=2026-12-06b";
+import { distanzaKm } from "../motore.js?v=2026-12-06c";
 // Lettura di un file GPX. Restituisce [[lat, lon], ...] dalla traccia (o dalla rotta).
 export function leggiGpx(testo, Parser = globalThis.DOMParser) {
   const doc = new Parser().parseFromString(testo, "application/xml");

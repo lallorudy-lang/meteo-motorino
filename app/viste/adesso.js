@@ -1,10 +1,10 @@
 // Scheda Adesso: pioggia prevista nelle prossime 24 ore, nella città scelta.
-import { cercaCitta } from "../fonti/citta.js?v=2026-12-06b";
-import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js?v=2026-12-06b";
-import { orePuntoDaRisposte, valutaOra, mm } from "../motore.js?v=2026-12-06b";
-import { oraNelFuso } from "../freschezza.js?v=2026-12-06b";
-import { disegnaBarre } from "./barre.js?v=2026-12-06b";
-import { tabellaOre } from "./partenza.js?v=2026-12-06b";
+import { cercaCitta } from "../fonti/citta.js?v=2026-12-06c";
+import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js?v=2026-12-06c";
+import { orePuntoDaRisposte, valutaOra, mm } from "../motore.js?v=2026-12-06c";
+import { oraNelFuso } from "../freschezza.js?v=2026-12-06c";
+import { disegnaBarre } from "./barre.js?v=2026-12-06c";
+import { tabellaOre } from "./partenza.js?v=2026-12-06c";
 
 const ORE = 24;
 const fmt = (n) => String(n).padStart(2, "0");

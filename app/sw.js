@@ -1,7 +1,7 @@
 // Service worker: il guscio dell'app viene preso dalla rete quando c'è (così gli aggiornamenti arrivano),
 // e dalla cache quando la rete manca. Non intercetta né mette in cache le API meteo né le tessere.
 const PREFISSO = "meteo-motorino-";
-const VERSIONE = "meteo-motorino-v4";
+const VERSIONE = "meteo-motorino-v5";
 const GUSCIO = [
   "./", "index.html", "stile.css", "principale.js", "preferiti.js", "motore.js", "rete.js", "freschezza.js",
   "fonti/openmeteo.js", "viste/partenza.js", "viste/mappa.js", "viste/giorni.js", "viste/gpx.js", "fonti/gpx.js", "fonti/citta.js", "fonti/indirizzi.js", "fonti/percorso.js", "viste/adesso.js", "viste/barre.js", "manifest.json",

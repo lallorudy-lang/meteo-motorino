@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcolaPartenza } from "../viste/partenza.js?v=2026-12-06b";
-import { statoUltimo } from "../freschezza.js?v=2026-12-06b";
-import { MODELLI } from "../motore.js?v=2026-12-06b";
+import { calcolaPartenza } from "../viste/partenza.js?v=2026-12-06c";
+import { statoUltimo } from "../freschezza.js?v=2026-12-06c";
+import { MODELLI } from "../motore.js?v=2026-12-06c";
 
 const TORINO = { nome: "Torino", lat: 45.07, lon: 7.69, fuso: "Europe/Rome" };
 const piu = (g, n) => new Date(Date.parse(`${g}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cercaVia } from "../fonti/indirizzi.js?v=2026-12-06b";
-import { svuotaCache } from "../rete.js?v=2026-12-06b";
+import { cercaVia } from "../fonti/indirizzi.js?v=2026-12-06c";
+import { svuotaCache } from "../rete.js?v=2026-12-06c";
 
 function fetchFinto(risposta) {
   const chiamate = [];

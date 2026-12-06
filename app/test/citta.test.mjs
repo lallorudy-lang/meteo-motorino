@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cercaCitta } from "../fonti/citta.js?v=2026-12-06b";
-import { svuotaCache } from "../rete.js?v=2026-12-06b";
+import { cercaCitta } from "../fonti/citta.js?v=2026-12-06c";
+import { svuotaCache } from "../rete.js?v=2026-12-06c";
 
 const OPEN_METEO = {
   results: [

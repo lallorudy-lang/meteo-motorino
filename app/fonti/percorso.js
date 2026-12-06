@@ -1,7 +1,7 @@
 // Percorso lungo le strade (OSRM). Un solo collegamento per tragitto. Se il servizio non risponde, null:
 // il chiamante ricade sulla linea d'aria e lo dice.
-import { scaricaJSON } from "../rete.js?v=2026-12-06b";
-import { distanzaKm } from "../motore.js?v=2026-12-06b";
+import { scaricaJSON } from "../rete.js?v=2026-12-06c";
+import { distanzaKm } from "../motore.js?v=2026-12-06c";
 
 const URL_OSRM = "https://router.project-osrm.org/route/v1/driving/";
 

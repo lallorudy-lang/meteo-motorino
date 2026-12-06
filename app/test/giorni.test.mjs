@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { calcolaGiorni } from "../viste/giorni.js?v=2026-12-06b";
-import { MODELLI } from "../motore.js?v=2026-12-06b";
+import { calcolaGiorni } from "../viste/giorni.js?v=2026-12-06c";
+import { MODELLI } from "../motore.js?v=2026-12-06c";
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const LUOGO = { etichetta: "Genova", nome: "Genova", regione: "Liguria", paese: "Italia", codice_paese: "IT", lat: 44.4, lon: 8.9, fuso: "Europe/Rome" };

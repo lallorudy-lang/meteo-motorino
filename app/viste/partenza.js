@@ -1,18 +1,18 @@
 // Scheda Partenza: quando conviene partire per il viaggio da A a B.
 // calcolaPartenza è pura rispetto alla rete: riceve le fonti come parametro (si testa senza browser).
-import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js?v=2026-12-06b";
-import { puntoPiuAlto } from "../fonti/gpx.js?v=2026-12-06b";
-import { cercaCitta } from "../fonti/citta.js?v=2026-12-06b";
-import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js?v=2026-12-06b";
-import { conLimite } from "../rete.js?v=2026-12-06b";
+import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js?v=2026-12-06c";
+import { puntoPiuAlto } from "../fonti/gpx.js?v=2026-12-06c";
+import { cercaCitta } from "../fonti/citta.js?v=2026-12-06c";
+import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js?v=2026-12-06c";
+import { conLimite } from "../rete.js?v=2026-12-06c";
 import {
   combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm, puntoCardinale, oraInizio, oraFine, quando,
-} from "../motore.js?v=2026-12-06b";
-import { creaMappa } from "./mappa.js?v=2026-12-06b";
-import { disegnaBarre } from "./barre.js?v=2026-12-06b";
-import { cercaVia as cercaViaVera } from "../fonti/indirizzi.js?v=2026-12-06b";
-import { salva, leggi } from "../preferiti.js?v=2026-12-06b";
-import { leggiUltimo, salvaUltimo, etichettaDataOra, statoUltimo, oraNelFuso } from "../freschezza.js?v=2026-12-06b";
+} from "../motore.js?v=2026-12-06c";
+import { creaMappa } from "./mappa.js?v=2026-12-06c";
+import { disegnaBarre } from "./barre.js?v=2026-12-06c";
+import { cercaVia as cercaViaVera } from "../fonti/indirizzi.js?v=2026-12-06c";
+import { salva, leggi } from "../preferiti.js?v=2026-12-06c";
+import { leggiUltimo, salvaUltimo, etichettaDataOra, statoUltimo, oraNelFuso } from "../freschezza.js?v=2026-12-06c";
 
 const DURATA_MIN = 5;
 const DURATA_MAX = 600;
@@ -504,13 +504,13 @@ export function montaPartenza(contenitore, { cerca = cercaCitta, cercaVia = cerc
     const stato = statoUltimo(u, Date.now());
     const c = u.consiglio;
     const punti = u.punti.join(" → ");
-    const quando = `${etichettaDataOra(u.acquisito_ms, u.fuso)} (${u.fuso})`;
+    const quandoTesto = `${etichettaDataOra(u.acquisito_ms, u.fuso)} (${u.fuso})`;
     const giornoPrevisto = `${u.giorno.slice(8, 10)}/${u.giorno.slice(5, 7)}`;
     const oggiU = oraNelFuso(Date.now(), u.fuso).giorno;
     const perGiorno = u.giorno === oggiU ? "" : ` per il giorno ${giornoPrevisto}`;
     let testo, classe;
     if (stato.tipo === "storico") {
-      testo = `Storico del ${quando}${perGiorno}: nessun consiglio attuale. Calcola di nuovo.`;
+      testo = `Storico del ${quandoTesto}${perGiorno}: nessun consiglio attuale. Calcola di nuovo.`;
       classe = "banner no";
     } else {
       const fasciaTesto = stato.rimaste

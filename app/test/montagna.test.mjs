@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { orarioPunto, localiPer } from "../fonti/openmeteo.js?v=2026-12-06b";
-import { svuotaCache } from "../rete.js?v=2026-12-06b";
-import { orePuntoDaRisposte, combinaOre } from "../motore.js?v=2026-12-06b";
-import { leggiQuote, puntoPiuAlto } from "../fonti/gpx.js?v=2026-12-06b";
+import { orarioPunto, localiPer } from "../fonti/openmeteo.js?v=2026-12-06c";
+import { svuotaCache } from "../rete.js?v=2026-12-06c";
+import { orePuntoDaRisposte, combinaOre } from "../motore.js?v=2026-12-06c";
+import { leggiQuote, puntoPiuAlto } from "../fonti/gpx.js?v=2026-12-06c";
 
 const G = "2026-12-05";
 const time = [`${G}T08:00`, `${G}T09:00`];

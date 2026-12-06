@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scaricaJSON, conLimite, ErroreRete, svuotaCache } from "../rete.js?v=2026-12-06b";
+import { scaricaJSON, conLimite, ErroreRete, svuotaCache } from "../rete.js?v=2026-12-06c";
 
 const risposta = (corpo, status = 200, intestazioni = {}) =>
   new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json", ...intestazioni } });

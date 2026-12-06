@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { prossimeOre } from "../viste/adesso.js?v=2026-12-06b";
+import { prossimeOre } from "../viste/adesso.js?v=2026-12-06c";
 
 const ore = (giorno) => Array.from({ length: 24 }, (_, h) => ({ ora: h, giorno, mm: h, prob: 10, temp: 8, livello: 0 }));
 

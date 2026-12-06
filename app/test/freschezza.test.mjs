@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { valutaFreschezza, etichettaDataOra, salvaUltimo, leggiUltimo, LIMITI_MIN } from "../freschezza.js?v=2026-12-06b";
+import { valutaFreschezza, etichettaDataOra, salvaUltimo, leggiUltimo, LIMITI_MIN } from "../freschezza.js?v=2026-12-06c";
 
 const ORA = Date.parse("2026-11-08T10:00:00Z");
 
@@ -36,7 +36,7 @@ test("un ultimo risultato corrotto non rompe l'app", () => {
   assert.equal(leggiUltimo(archivio), null);
 });
 
-import { statoUltimo } from "../freschezza.js?v=2026-12-06b";
+import { statoUltimo } from "../freschezza.js?v=2026-12-06c";
 
 // Ora di Roma: 2026-11-08 10:00 locale (09:00 UTC)
 const ADESSO = Date.parse("2026-11-08T09:00:00Z");
@@ -66,7 +66,7 @@ test("un risultato con fascia ancora valida ma dati di più di 3 ore fa chiede d
   assert.equal(s.tipo, "vecchio");
 });
 
-import { partenzeRimaste } from "../freschezza.js?v=2026-12-06b";
+import { partenzeRimaste } from "../freschezza.js?v=2026-12-06c";
 
 test("alle 14:30 la partenza delle 14:00 è passata: la fascia 14-15 è finita (F2)", () => {
   const adesso = Date.parse("2026-11-08T13:30:00Z"); // 14:30 a Roma
