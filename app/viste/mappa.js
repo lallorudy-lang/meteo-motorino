@@ -1,4 +1,4 @@
-import { puntoCardinale, oraInizio, oraFine } from "../motore.js";
+import { puntoCardinale, oraInizio, oraFine } from "../motore.js?v=2026-12-06b";
 // Mappa delle gocce: il tragitto, un segno per punto e ora, la barra delle ore.
 // Costruita con l'API del DOM: i nomi arrivano come testo, mai come HTML.
 

@@ -1,8 +1,8 @@
 // Scheda Più giorni: previsione giorno per giorno per una città, fino a 16 giorni.
-import { giorniCitta as giorniCittaVero } from "../fonti/openmeteo.js";
-import { cercaCitta } from "../fonti/citta.js";
-import { analizzaGiorni, mm } from "../motore.js";
-import { disegnaBarre } from "./barre.js";
+import { giorniCitta as giorniCittaVero } from "../fonti/openmeteo.js?v=2026-12-06b";
+import { cercaCitta } from "../fonti/citta.js?v=2026-12-06b";
+import { analizzaGiorni, mm } from "../motore.js?v=2026-12-06b";
+import { disegnaBarre } from "./barre.js?v=2026-12-06b";
 
 const ORIZZONTE = 16;
 const GIORNO_MS = 86400000;

@@ -1,13 +1,15 @@
 // Service worker: il guscio dell'app viene preso dalla rete quando c'è (così gli aggiornamenti arrivano),
 // e dalla cache quando la rete manca. Non intercetta né mette in cache le API meteo né le tessere.
 const PREFISSO = "meteo-motorino-";
-const VERSIONE = "meteo-motorino-v3";
+const VERSIONE = "meteo-motorino-v4";
 const GUSCIO = [
   "./", "index.html", "stile.css", "principale.js", "preferiti.js", "motore.js", "rete.js", "freschezza.js",
   "fonti/openmeteo.js", "viste/partenza.js", "viste/mappa.js", "viste/giorni.js", "viste/gpx.js", "fonti/gpx.js", "fonti/citta.js", "fonti/indirizzi.js", "fonti/percorso.js", "viste/adesso.js", "viste/barre.js", "manifest.json",
   "icona-192.png", "icona-512.png",
 ];
-const GUSCIO_ASSOLUTI = new Set(GUSCIO.map((p) => new URL(p, self.location).href));
+// Il confronto ignora la parte "?v=…": le pagine chiedono i file con la versione, così il telefono non riusa copie vecchie.
+const senzaRicerca = (u) => u.origin + u.pathname;
+const GUSCIO_ASSOLUTI = new Set(GUSCIO.map((p) => senzaRicerca(new URL(p, self.location))));
 const RADICE = new URL("./", self.location).pathname;
 const PAGINA_INGRESSO = new Set([RADICE, RADICE + "index.html"]);
 
@@ -36,7 +38,7 @@ async function retePoiCache(richiesta, navigazione) {
     }
     return risposta;
   } catch {
-    const salvata = await caches.match(richiesta);
+    const salvata = await caches.match(richiesta, { ignoreSearch: true });
     if (salvata) return salvata;
     // Il ripiego sull'app vale solo per la pagina d'ingresso: una pagina annidata caricherebbe
     // stile e script dalla cartella sbagliata, e l'app non partirebbe.
@@ -55,6 +57,6 @@ self.addEventListener("fetch", (evento) => {
   if (url.origin !== self.location.origin) return; // API, cartina e librerie esterne: nessun intervento
   const navigazione = richiesta.mode === "navigate";
   // Solo i file del guscio e le navigazioni: i dati dell'app e gli altri percorsi restano normali.
-  if (!navigazione && !GUSCIO_ASSOLUTI.has(url.href)) return;
+  if (!navigazione && !GUSCIO_ASSOLUTI.has(senzaRicerca(url))) return;
   evento.respondWith(retePoiCache(richiesta, navigazione));
 });

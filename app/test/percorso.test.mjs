@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { percorsoStrada, puntiLungoPercorso } from "../fonti/percorso.js";
-import { svuotaCache } from "../rete.js";
+import { percorsoStrada, puntiLungoPercorso } from "../fonti/percorso.js?v=2026-12-06b";
+import { svuotaCache } from "../rete.js?v=2026-12-06b";
 
 test("il percorso chiede le strade tra i punti, in ordine lon,lat", async () => {
   svuotaCache();

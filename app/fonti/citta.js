@@ -1,8 +1,8 @@
 // Ricerca delle città in tutto il mondo: Open-Meteo e OpenStreetMap (Nominatim) uniti.
 // Nominatim trova anche i paesini; Open-Meteo porta il fuso orario. Doppioni vicini (stesso nome e paese) si tolgono.
-import { cercaLuoghi } from "./openmeteo.js";
-import { richiestaNominatim } from "./indirizzi.js";
-import { distanzaKm } from "../motore.js";
+import { cercaLuoghi } from "./openmeteo.js?v=2026-12-06b";
+import { richiestaNominatim } from "./indirizzi.js?v=2026-12-06b";
+import { distanzaKm } from "../motore.js?v=2026-12-06b";
 
 const URL_NOMINATIM = "https://nominatim.openstreetmap.org/search?";
 const TIPI_ABITATI = new Set(["city", "town", "village", "hamlet", "municipality", "locality", "suburb"]);

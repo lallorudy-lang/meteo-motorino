@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "../preferiti.js";
+import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "../preferiti.js?v=2026-12-06b";
 
 // Archivio finto con la stessa interfaccia di localStorage.
 function archivioFinto(iniziale = {}) {

@@ -1,11 +1,11 @@
 // Scheda GPX: meteo lungo una gara. Ora di partenza e tempo previsto dicono dove si sarà a ogni ora
 // (e a che quota). Non salva nulla.
-import { oraLocale } from "./partenza.js";
-import { orarioPunto } from "../fonti/openmeteo.js";
-import { leggiGpx, leggiQuote, tappeGara } from "../fonti/gpx.js";
-import { creaMappa } from "./mappa.js";
-import { orePuntoDaRisposte, valutaOra, puntoCardinale, mm, LIVELLI, RAFFICHE_FORTI } from "../motore.js";
-import { conLimite } from "../rete.js";
+import { oraLocale } from "./partenza.js?v=2026-12-06b";
+import { orarioPunto } from "../fonti/openmeteo.js?v=2026-12-06b";
+import { leggiGpx, leggiQuote, tappeGara } from "../fonti/gpx.js?v=2026-12-06b";
+import { creaMappa } from "./mappa.js?v=2026-12-06b";
+import { orePuntoDaRisposte, valutaOra, puntoCardinale, mm, LIVELLI, RAFFICHE_FORTI } from "../motore.js?v=2026-12-06b";
+import { conLimite } from "../rete.js?v=2026-12-06b";
 
 const MAX_ORE = 48;
 const due = (n) => String(n).padStart(2, "0");

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tappeGara } from "../fonti/gpx.js";
+import { tappeGara } from "../fonti/gpx.js?v=2026-12-06b";
 
 // Due tratti uguali di circa 11 km: il primo sale di 1100 m, il secondo è in piano.
 const linea = [[45, 7], [45.1, 7], [45.2, 7]];

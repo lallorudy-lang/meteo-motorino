@@ -1,18 +1,18 @@
 // Scheda Partenza: quando conviene partire per il viaggio da A a B.
 // calcolaPartenza è pura rispetto alla rete: riceve le fonti come parametro (si testa senza browser).
-import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js";
-import { puntoPiuAlto } from "../fonti/gpx.js";
-import { cercaCitta } from "../fonti/citta.js";
-import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js";
-import { conLimite } from "../rete.js";
+import { orarioPunto as orarioPuntoVero } from "../fonti/openmeteo.js?v=2026-12-06b";
+import { puntoPiuAlto } from "../fonti/gpx.js?v=2026-12-06b";
+import { cercaCitta } from "../fonti/citta.js?v=2026-12-06b";
+import { percorsoStrada as percorsoStradaVero, puntiLungoPercorso } from "../fonti/percorso.js?v=2026-12-06b";
+import { conLimite } from "../rete.js?v=2026-12-06b";
 import {
   combinaOre, consiglio, distanzaKm, durataStimata, orePuntoDaRisposte, partenze, puntiIntermedi, fasce, mm, puntoCardinale, oraInizio, oraFine, quando,
-} from "../motore.js";
-import { creaMappa } from "./mappa.js";
-import { disegnaBarre } from "./barre.js";
-import { cercaVia as cercaViaVera } from "../fonti/indirizzi.js";
-import { salva, leggi } from "../preferiti.js";
-import { leggiUltimo, salvaUltimo, etichettaDataOra, statoUltimo, oraNelFuso } from "../freschezza.js";
+} from "../motore.js?v=2026-12-06b";
+import { creaMappa } from "./mappa.js?v=2026-12-06b";
+import { disegnaBarre } from "./barre.js?v=2026-12-06b";
+import { cercaVia as cercaViaVera } from "../fonti/indirizzi.js?v=2026-12-06b";
+import { salva, leggi } from "../preferiti.js?v=2026-12-06b";
+import { leggiUltimo, salvaUltimo, etichettaDataOra, statoUltimo, oraNelFuso } from "../freschezza.js?v=2026-12-06b";
 
 const DURATA_MIN = 5;
 const DURATA_MAX = 600;

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { cercaLuogo, orarioPunto, giorniCitta } from "../fonti/openmeteo.js";
-import { svuotaCache } from "../rete.js";
+import { cercaLuogo, orarioPunto, giorniCitta } from "../fonti/openmeteo.js?v=2026-12-06b";
+import { svuotaCache } from "../rete.js?v=2026-12-06b";
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const geocodifica = JSON.parse(readFileSync(join(QUI, "fixture", "geocodifica-bologna.json"), "utf8"));

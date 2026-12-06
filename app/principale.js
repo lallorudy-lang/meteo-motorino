@@ -1,11 +1,11 @@
 // Guscio dell'app: schede, preferiti, impostazioni e schermata privacy.
 // Le schede Partenza e Più giorni si montano nei passi 10 e 11.
-export const VERSIONE_APP = "2026-12-06a";
-import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "./preferiti.js";
-import { montaPartenza } from "./viste/partenza.js";
-import { montaGiorni } from "./viste/giorni.js";
-import { montaAdesso } from "./viste/adesso.js";
-import { montaGpx } from "./viste/gpx.js";
+export const VERSIONE_APP = "2026-12-06b";
+import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "./preferiti.js?v=2026-12-06b";
+import { montaPartenza } from "./viste/partenza.js?v=2026-12-06b";
+import { montaGiorni } from "./viste/giorni.js?v=2026-12-06b";
+import { montaAdesso } from "./viste/adesso.js?v=2026-12-06b";
+import { montaGpx } from "./viste/gpx.js?v=2026-12-06b";
 
 const CHIAVE_PRIVACY = "meteo-motorino.privacy-letta";
 const archivio = globalThis.localStorage;

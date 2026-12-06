@@ -1,6 +1,6 @@
 // Fonte Open-Meteo: geocodifica, previsioni dei 6 modelli ed ensemble ECMWF.
 // Parametri identici a skill/meteo-media/scripts/previsioni.py.
-import { scaricaJSON } from "../rete.js";
+import { scaricaJSON } from "../rete.js?v=2026-12-06b";
 
 export const MODELLI = [
   "ecmwf_ifs025", "gfs_seamless", "icon_seamless", "meteofrance_seamless", "ukmo_seamless", "italia_meteo_arpae_icon_2i",

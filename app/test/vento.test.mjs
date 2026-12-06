@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { orePuntoDaRisposte, combinaOre, puntoCardinale, analizzaGiorni } from "../motore.js";
-import { MODELLI } from "../fonti/openmeteo.js";
+import { orePuntoDaRisposte, combinaOre, puntoCardinale, analizzaGiorni } from "../motore.js?v=2026-12-06b";
+import { MODELLI } from "../fonti/openmeteo.js?v=2026-12-06b";
 
 const GIORNO = "2026-12-05";
 function det(velocita, direzioni) {

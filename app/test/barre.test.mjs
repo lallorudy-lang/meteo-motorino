@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { altezzaBarra } from "../viste/barre.js";
+import { altezzaBarra } from "../viste/barre.js?v=2026-12-06b";
 
 test("nessuna pioggia dà barra vuota", () => {
   assert.equal(altezzaBarra(0, 10), 0);
