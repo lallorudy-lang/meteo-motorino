@@ -64,7 +64,7 @@ test("con la rete il guscio viene preso dalla rete e la cache si aggiorna (F1)",
   let risposta;
   a.gestori.fetch({ request: richiesta(`${ORIGINE}/app/stile.css`), respondWith: (p) => { risposta = p; } });
   assert.equal(await (await risposta).text(), "versione nuova");
-  const salvata = await a.cache.get("meteo-motorino-v2").get(`${ORIGINE}/app/stile.css`).text();
+  const salvata = await a.cache.get("meteo-motorino-v3").get(`${ORIGINE}/app/stile.css`).text();
   assert.equal(salvata, "versione nuova");
 });
 

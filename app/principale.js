@@ -1,5 +1,6 @@
 // Guscio dell'app: schede, preferiti, impostazioni e schermata privacy.
 // Le schede Partenza e Più giorni si montano nei passi 10 e 11.
+export const VERSIONE_APP = "2026-12-06a";
 import { leggi, salva, togli, esporta, importa, cancellaDatiLocali } from "./preferiti.js";
 import { montaPartenza } from "./viste/partenza.js";
 import { montaGiorni } from "./viste/giorni.js";
@@ -148,3 +149,15 @@ montaGiorni(document.getElementById("contenuto-giorni"));
 montaAdesso(document.getElementById("contenuto-adesso"));
 montaGpx(document.getElementById("contenuto-gpx"));
 apriScheda("partenza");
+
+// Versione dell'app che sta girando davvero sul telefono: quella del programma, quella delle copie salvate.
+(async () => {
+  const campo = document.getElementById("versione-app");
+  try {
+    const chiavi = await caches.keys();
+    const salvata = chiavi.filter((k) => k.startsWith("meteo-motorino-")).join(", ") || "nessuna";
+    campo.textContent = `Versione app: ${VERSIONE_APP}. Copie salvate: ${salvata}.`;
+  } catch {
+    campo.textContent = `Versione app: ${VERSIONE_APP}.`;
+  }
+})();
